@@ -128,6 +128,7 @@ a.card:hover{border-color:var(--c,var(--accent));transform:translateY(-2px)}
 .side{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding-right:6px}
 .side h5{font:500 11px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 8px 6px}
 .side a{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;color:var(--muted);font-size:14px}
+.intl{font-style:italic}
 .side a:hover,.side a.on{color:var(--fg);background:var(--raise)}
 .rail{position:sticky;top:76px;align-self:start;font-size:13.5px}
 .rail .box{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--surface);margin-bottom:12px}
@@ -1061,6 +1062,24 @@ const HOME=/*HOME*/;
 const FACTIONS=/*FACTIONS*/;
 const TILES=/*TILES*/;
 const CHAPTERS=/*STORY*/;
+// Navigation labels for Story sections: "10 · The Listener" for a chapter,
+// "Interlude · The Voice" for an interlude, else the short label as entered.
+// A chapter's number and name are read from its full title, so renumbering a
+// chapter in the admin changes every label. Interludes take their name from
+// the short label. The Protocol number stays on the chapter's own page.
+const secNum=x=>(String(x.t||'').match(/^Chapter (\d+)\b/)||[])[1]||'';
+const isInt=x=>x.k==='interlude'||/^Interlude\b/.test(x.t||'');
+const secLab=x=>{const n=secNum(x);
+  if(n)return n+' · '+x.t.replace(/^Chapter \d+:?\s*/,'').replace(/\s*\(Protocol \d+\)$/,'');
+  if(isInt(x))return 'Interlude · '+(x.l||x.t).replace(/^Int(erlude)?( [IVXLC]+)?\s*[·:]\s*/,'');
+  return x.l||x.t};
+// The same, as HTML: interludes are set quieter than chapters.
+const secHtml=x=>isInt(x)?`<span class="intl">${esc(secLab(x))}</span>`:esc(secLab(x));
+// Where there is room, sections that are neither chapter nor interlude keep
+// their full title ("Prologue: The Barn"), or the part before the colon.
+const secLong=x=>secNum(x)||isInt(x)?secLab(x):x.t;
+const longHtml=x=>secNum(x)||isInt(x)?secHtml(x):esc(x.t);
+const headHtml=x=>secNum(x)||isInt(x)?secHtml(x):esc(x.t.split(':')[0]);
 const COL={LOC:'var(--fg)',CHR:'var(--fg)',OBJ:'var(--fg)',LOR:'var(--fg)'};
 // category icons: the custom set from the home page tiles (sprite above #app)
 const tic=t=>`<svg class="ico tic" aria-hidden="true"><use href="#i-${t.toLowerCase()}"/></svg>`;
@@ -1342,7 +1361,7 @@ function home(){
   // The record, in order: a timeline from content/home.json; each moment opens its Story page
   const TL=H.timeline||{events:[]},TLI={flood:'i-lor',occupation:'i-occ',person:'i-chr',protocol:'i-idx',testimony:'i-pod'};
   let tln=0;const tlItems=TL.events.map(e=>{if(e.gap)return `<li class="tgap"><span>${esc(e.gap)}</span></li>`;const n=tln++;const sec=CHAPTERS.sections.find(x=>x.s===e.story);
-    const inner=`<span class="tdt">${esc(e.date)}</span><span class="tnode k-${esc(e.kind||'')}"><svg aria-hidden="true"><use href="#${TLI[e.kind]||'i-idx'}"/></svg></span><span class="tlab">${esc(e.label)}</span>${sec?`<span class="tgo">${esc(sec.l.toUpperCase())} <i aria-hidden="true">→</i></span>`:''}`;
+    const inner=`<span class="tdt">${esc(e.date)}</span><span class="tnode k-${esc(e.kind||'')}"><svg aria-hidden="true"><use href="#${TLI[e.kind]||'i-idx'}"/></svg></span><span class="tlab">${esc(e.label)}</span>${sec?`<span class="tgo">${esc(secLab(sec).toUpperCase())} <i aria-hidden="true">→</i></span>`:''}`;
     return `<li class="te" style="--i:${n}">${sec?`<a href="#story-${sec.s}">${inner}</a>`:`<div>${inner}</div>`}</li>`}).join('');
   // Voices in the archive: Diana first, then the survivors whose own
   // Protocol is a testimony chapter, in chapter order (not the interludes).
@@ -1352,11 +1371,11 @@ function home(){
   const vshort=d=>vname(d).replace(/"[^"]*" /,'');
   const vnum=d=>d.ref.split('/').pop();
   const voice=(d,i)=>{const sec=d.facts&&d.facts.own_protocol?CHAPTERS.sections.find(x=>x.s===d.facts.own_protocol):null;const open=i===0;
-    const ch=sec?sec.l.split(' · ')[0]:'';const facts=[d.facts&&d.facts.age?['Age',esc(d.facts.age)]:null,d.grade?['Evidence',`<span class="gl">${grade(d.grade)} ${GRADE[d.grade]}</span>`]:null,sec?['Protocol',esc(d.facts.own_protocol_t||sec.t)]:null].filter(Boolean);
+    const ch=sec?(secNum(sec)?'Chapter '+secNum(sec):secLab(sec).split(' · ')[0]):'';const facts=[d.facts&&d.facts.age?['Age',esc(d.facts.age)]:null,d.grade?['Evidence',`<span class="gl">${grade(d.grade)} ${GRADE[d.grade]}</span>`]:null,sec?['Protocol',longHtml(sec)]:null].filter(Boolean);
     return `<div class="vp${open?' open':''}"><button class="vt" aria-expanded="${open}" aria-controls="vb-${d.id}"><svg class="vi" aria-hidden="true"><use href="#i-chr"/></svg><span class="vn">${esc(vshort(d))}</span><span class="vr">${vnum(d)}</span>${d.grade?`<span class="vg ${d.grade}">${d.grade}</span>`:''}<span class="vchev" aria-hidden="true"></span></button>
-      <div class="vb" id="vb-${d.id}"><div class="vh"><span><b>${d.ref.replace('SYNPTCL/','')}</b>${sec?` · ${esc(sec.l.toUpperCase())}`:''}</span></div><h3 tabindex="-1">${esc(vname(d))}</h3><p class="vs">${esc(d.summary)}</p>
+      <div class="vb" id="vb-${d.id}"><div class="vh"><span><b>${d.ref.replace('SYNPTCL/','')}</b>${sec?` · ${esc(secLab(sec).toUpperCase())}`:''}</span></div><h3 tabindex="-1">${esc(vname(d))}</h3><p class="vs">${esc(d.summary)}</p>
       ${facts.length?`<dl class="vf">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}
-      <div class="vl">${sec?`<a class="btn p" href="#story-${sec.s}">Read ${esc(ch.replace(/^Ch /,'Chapter '))}</a>`:'<a class="btn p" href="#story">Read the story</a>'}<a class="btn" href="#e-${d.id}">Open the entry</a></div>
+      <div class="vl">${sec?`<a class="btn p" href="#story-${sec.s}">Read ${esc(ch)}</a>`:'<a class="btn p" href="#story">Read the story</a>'}<a class="btn" href="#e-${d.id}">Open the entry</a></div>
       <div class="vdos" aria-hidden="true"><div class="rf">${d.ref.replace('SYNPTCL/','')}</div><div class="sil"><i></i></div><div class="bar"></div><div class="bar" style="width:72%"></div><div class="bar" style="width:84%"></div>${d.grade?`<div class="vgr ${d.grade}">${d.grade}</div>`:''}</div></div></div>`};
   const slot=(art,fallback)=>art?(/^\s*<svg[\s>]/i.test(art)?art:`<img src="${esc(art)}" alt="" loading="lazy">`):fallback;
   /* category tiles (tiles_prototype.html), wired to live data */
@@ -1380,7 +1399,7 @@ function home(){
   const feat=DATA.filter(d=>d.featured).sort((a,b)=>a.featured-b.featured);
   // "One project, four ways in": four cards in the tile style
   const WAYS={story:'i-book',podcast:'i-pod',map:'i-map',archive:'i-idx'};
-  const proto=(CHAPTERS.sections.find(x=>x.k==='protocol')||{}).l||'';
+  const psec=CHAPTERS.sections.find(x=>x.k==='protocol'),proto=psec?secLab(psec):'';
   const wayGfx={
     story:()=>`<div class="gfx ms" aria-hidden="true"><div class="pg p3"></div><div class="pg p2"></div><div class="pg p1"><div class="mh">${esc(proto.toUpperCase())}</div>${[[92],[100],[62,'rx'],[96],[86],[44,'hl'],[98],[72]].map(([w,c],i)=>`<i class="${c||''}" style="--w:${w}%;--d:${(i*.3).toFixed(1)}s"></i>`).join('')}<b></b></div></div>`,
     podcast:()=>{const bars=Array.from({length:44},(_,i)=>`<span style="--h:${Math.round(22+74*Math.abs(Math.sin(i*.55)*Math.cos(i*.17)))}%;--s:${(.8+(i%5)*.16).toFixed(2)}s;--d:-${(i*.13).toFixed(2)}s"></span>`).join('');
@@ -1462,7 +1481,7 @@ const FACTS={
  OBJ:[['Type',d=>cap(d.facts.object_type)],['Holder',d=>d.facts.holder],['Origin',d=>d.facts.origin],['Function',d=>d.facts.function],['Last seen',d=>d.facts.last_seen]],
  LOR:[['Type',d=>cap(d.facts.lore_type)],['Period',d=>d.facts.period],['Parties involved',d=>d.facts.parties],['Consequences',d=>d.facts.consequences]]};
 const short=n=>n.replace(/ \(.*$/,'');
-const story=(slug,t)=>slug?{html:`<a href="#story-${slug}">${esc((t||slug).split(':')[0])}</a>`}:'';
+const story=(slug,t)=>slug?{html:`<a href="#story-${slug}">${headHtml(CHAPTERS.sections.find(x=>x.s===slug)||{t:t||slug})}</a>`}:'';
 function facts(d){
   const cells=[['Reference',d.ref.replace('SYNPTCL/','')],['Category',META[d.type].label],['Mark',d.mark||META[d.type].mark],['Grade',d.grade?d.grade+' '+GRADE[d.grade]:''],['Status',d.status],
     ...FACTS[d.type].map(([k,f])=>[k,f(d)])];
@@ -1504,7 +1523,7 @@ function entry(id){
     <aside class="rail">
       ${mapBox?panel('Map',mapN,mapBox,false):''}
       ${panel('Evidence',d.sources!=null?d.sources:'–',`<p>${d.grade?`<span class="gl"><span class="g ${d.grade}">${d.grade}</span> ${GRADE[d.grade]}${d.sources!=null?` · ${d.sources} source${d.sources===1?'':'s'}`:''}</span>`:'Not yet graded.'}</p>${d.reliability?`<p style="margin-top:8px">${esc(d.reliability)}</p>`:''}`,true)}
-      ${panel('Appears in',d.apps.length,(d.apps.length?d.apps.map(a=>{const p=(a.l||a.t).split(' · ');return `<a class="rl" href="#story-${a.s}" title="${esc(a.t)}"><span class="rp">${esc(p.length>1?p[0]:'')}</span><span class="tt">${esc(p.length>1?p.slice(1).join(' · '):p[0])}</span></a>`}).join(''):'')+(d.appears?`<details class="note"><summary>Note</summary><p>${esc(d.appears)}</p></details>`:'')+(!d.apps.length&&!d.appears?'<p>Not recorded</p>':''),true)}
+      ${panel('Appears in',d.apps.length,(d.apps.length?d.apps.map(a=>`<a class="rl" href="#story-${a.s}" title="${esc(a.t)}"><span class="tt">${secHtml(a)}</span></a>`).join(''):'')+(d.appears?`<details class="note"><summary>Note</summary><p>${esc(d.appears)}</p></details>`:'')+(!d.apps.length&&!d.appears?'<p>Not recorded</p>':''),true)}
       ${panel('Connected entries',rel.length,rel.length?groups.map(g=>`${groups.length>1||g!=='Connected'?`<div class="grp">${esc(g)}</div>`:''}${rel.filter(r=>r.label===g).map(r=>`<a class="rl" href="#e-${r.id}" title="${esc(BYID[r.id].name)}"><span class="rp">${BYID[r.id].ref.replace('SYNPTCL/','')}</span><span class="tt">${esc(BYID[r.id].name)}</span></a>`).join('')}`).join(''):`<p>${esc(d.xnote||'None recorded.')}</p>`,false)}
       ${panel('Record',2+(d.aliases?1:0)+(d.note?1:0),`<dl><dt>Status</dt><dd>${esc(d.status)}</dd><dt>Updated</dt><dd>${longDate(d.updated)||'Not recorded'}</dd>${d.aliases?`<dt>Also</dt><dd>${esc(d.aliases)}</dd>`:''}</dl>${d.note?`<p style="margin-top:10px">${esc(d.note)}</p>`:''}`,false)}
     </aside></div></div>`;
@@ -1516,13 +1535,13 @@ function storyOrder(){const have=new Set(STORY.pages.map(p=>p.slug));const byS=O
   const known=CHAPTERS.sections.filter(c=>have.has(c.s)).map(c=>({...c,html:byS[c.s].html,html_pl:byS[c.s].html_pl,title_pl:byS[c.s].title_pl}));
   const extra=STORY.pages.filter(p=>!CHAPTERS.sections.some(c=>c.s===p.slug)).map(p=>({s:p.slug,t:p.title,l:p.title,g:'after',html:p.html}));
   return known.concat(extra)}
-function storySide(cur){const O=storyOrder(),c=O.find(x=>x.s===cur);return `<aside class="side">${CHAPTERS.groups.map(g=>{const items=O.filter(x=>x.g===g.c);return items.length?`<details data-acc="story" name="story"${c&&c.g===g.c?' open':''}><summary>${esc(g.n)}<span class="n">${items.length}</span></summary>${items.map(x=>`<a href="#story-${x.s}" class="${x.s===cur?'on':''}" title="${esc(x.t)}"><span>${esc(x.l||x.t)}</span></a>`).join('')}</details>`:''}).join('')}</aside>`}
+function storySide(cur){const O=storyOrder(),c=O.find(x=>x.s===cur);return `<aside class="side">${CHAPTERS.groups.map(g=>{const items=O.filter(x=>x.g===g.c);return items.length?`<details data-acc="story" name="story"${c&&c.g===g.c?' open':''}><summary>${esc(g.n)}<span class="n">${items.length}</span></summary>${items.map(x=>`<a href="#story-${x.s}" class="${x.s===cur?'on':''}" title="${esc(x.t)}"><span>${secHtml(x)}</span></a>`).join('')}</details>`:''}).join('')}</aside>`}
 function storyHome(){const S=STORY,O=storyOrder();const start=O.find(x=>x.s==='foreword')||O[0];
   $('#app').innerHTML=`<div class="wrap"><div class="docs two">${storySide('')}<div class="main"><div class="crumb"><a href="#home">Codex</a> / Story</div><div class="bkh${S.cover?' hasc':''}"><div class="bkt"><div class="ph"><span class="tag" style="--c:var(--accent-ink)">MANUSCRIPT</span><span class="mono" style="font-size:12px;color:var(--muted)">First draft</span></div><h1 class="t">${esc(S.name)}</h1><p class="sum">${esc(S.subtitle)}</p>
     <div class="prose"><div class="tagline">${S.tagline}</div>${S.blurb}</div>
     <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#story-${start.s}">${ico('book')} Start reading</a><a class="btn" href="#map">${ico('map')} Open the map</a></div></div>
     ${S.cover?`<a class="bkc" href="${esc(S.cover)}" aria-label="Open the book cover"><img src="${esc(S.cover)}" alt="${esc(S.cover_alt||'The cover of '+S.name)}" width="1200" height="1600" fetchpriority="high"></a>`:''}</div>
-    <div class="toc">${CHAPTERS.groups.map(g=>{const items=O.filter(x=>x.g===g.c);return items.length?`<h5>${esc(g.n)}</h5>`+items.map(x=>`<a class="row" href="#story-${x.s}"><b>${esc(x.t)}</b></a>`).join(''):''}).join('')}</div></div></div></div>`;
+    <div class="toc">${CHAPTERS.groups.map(g=>{const items=O.filter(x=>x.g===g.c);return items.length?`<h5>${esc(g.n)}</h5>`+items.map(x=>`<a class="row" href="#story-${x.s}"><b>${longHtml(x)}</b></a>`).join(''):''}).join('')}</div></div></div></div>`;
   const c=$('.bkc');if(c)c.onclick=e=>{e.preventDefault();lbOpen([{src:S.cover,alt:S.cover_alt||'The cover of '+S.name}],0)}}
 // Story language: English, or Polish for the sections that have it. The
 // reader's choice is remembered; #story-<section>/pl and /en name it.
@@ -1532,9 +1551,9 @@ const langSet=l=>{try{localStorage.setItem(LANG_KEY,l)}catch(e){}};
 function storyPage(slug,lang){const P=storyOrder(),i=P.findIndex(x=>x.s===slug);if(i<0){storyHome();return}const p=P[i],pv=P[i-1],nx=P[i+1];
   const pl=!!p.html_pl&&(lang||langPref())==='pl',title=pl&&p.title_pl?p.title_pl:p.t;
   const sw=p.html_pl?`<div class="lsw" role="group" aria-label="Language"><a href="#story-${p.s}/en" data-lang="en" lang="en"${pl?'':' aria-current="true"'}>EN</a><a href="#story-${p.s}/pl" data-lang="pl" lang="pl"${pl?' aria-current="true"':''}>PL</a></div>`:'';
-  $('#app').innerHTML=`<div class="wrap"><div class="docs two">${storySide(slug)}<article class="main"${pl?' lang="pl"':''}><div class="crumb"><a href="#home">Codex</a> / <a href="#story">Story</a> / ${esc(p.t.split(':')[0])}</div><div class="sth"><h1 class="t">${esc(title)}</h1>${sw}</div>${pl?'<p class="lnote">Wersja robocza tłumaczenia · <span lang="en">Draft translation</span></p>':''}
+  $('#app').innerHTML=`<div class="wrap"><div class="docs two">${storySide(slug)}<article class="main"${pl?' lang="pl"':''}><div class="crumb"><a href="#home">Codex</a> / <a href="#story">Story</a> / ${headHtml(p)}</div><div class="sth"><h1 class="t">${esc(title)}</h1>${sw}</div>${pl?'<p class="lnote">Wersja robocza tłumaczenia · <span lang="en">Draft translation</span></p>':''}
     <div class="prose sprose">${pl?p.html_pl:p.html}</div>
-    <nav class="pager">${pv?`<a href="#story-${pv.s}"><small>Previous</small>${esc(pv.t)}</a>`:'<a href="#story"><small>Back to</small>Contents</a>'}${nx?`<a class="nx" href="#story-${nx.s}"><small>Next</small>${esc(nx.t)}</a>`:'<a class="nx" href="#story"><small>Back to</small>Contents</a>'}</nav></article></div></div>`;figures($('.sprose'));
+    <nav class="pager">${pv?`<a href="#story-${pv.s}"><small>Previous</small>${longHtml(pv)}</a>`:'<a href="#story"><small>Back to</small>Contents</a>'}${nx?`<a class="nx" href="#story-${nx.s}"><small>Next</small>${longHtml(nx)}</a>`:'<a class="nx" href="#story"><small>Back to</small>Contents</a>'}</nav></article></div></div>`;figures($('.sprose'));
   document.querySelectorAll('.lsw a').forEach(a=>a.onclick=()=>langSet(a.dataset.lang))}
 function storyRoute(h){const draw=()=>{if(h==='story')storyHome();else{const[sl,lg]=h.slice(6).split('/');if(lg==='pl'||lg==='en')langSet(lg);storyPage(sl,lg)}ctxPaint(h);scrollTo(0,0)};
   if(STORY)return draw();
@@ -1906,8 +1925,8 @@ function route(){const h=(location.hash||'#home').slice(1);if(!h.startsWith('con
 const ctxEl=$('#ctx'),shEl=$('#sheet');let ctxBody=null,ctxTitle='',shLast=null;
 const chevL='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5 8.5 12l6.5 6.5"/></svg>',chevR='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 15.5 12 9 18.5"/></svg>';
 function ctxPaint(h){let lab='',prev=null,next=null,prog=false;ctxBody=null;
-  if(h==='story'&&STORY){const P=storyOrder();lab='The Story · Contents';prev='';next=P[0]?['#story-'+P[0].s,P[0].t]:'';ctxBody=()=>storySide('');ctxTitle='Contents'}
-  else if(h.startsWith('story-')&&STORY){const P=storyOrder(),i=P.findIndex(x=>x.s===h.slice(6).split('/')[0]);if(i>-1){const p=P[i];lab=p.l||p.t;prev=P[i-1]?['#story-'+P[i-1].s,P[i-1].t]:['#story','Contents'];next=P[i+1]?['#story-'+P[i+1].s,P[i+1].t]:'';ctxBody=()=>storySide(p.s);ctxTitle='Contents';prog=true}}
+  if(h==='story'&&STORY){const P=storyOrder();lab='The Story · Contents';prev='';next=P[0]?['#story-'+P[0].s,secLong(P[0])]:'';ctxBody=()=>storySide('');ctxTitle='Contents'}
+  else if(h.startsWith('story-')&&STORY){const P=storyOrder(),i=P.findIndex(x=>x.s===h.slice(6).split('/')[0]);if(i>-1){const p=P[i];lab=secLab(p);prev=P[i-1]?['#story-'+P[i-1].s,secLong(P[i-1])]:['#story','Contents'];next=P[i+1]?['#story-'+P[i+1].s,secLong(P[i+1])]:'';ctxBody=()=>storySide(p.s);ctxTitle='Contents';prog=true}}
   else if(h.startsWith('e-')&&BYID[h.slice(2)]){const d=BYID[h.slice(2)],L=markGroups(d.type).flatMap(g=>g.items),i=L.indexOf(d);lab=d.ref.replace('SYNPTCL/','')+' · '+d.name.replace(/ \(.*$/,'');
     prev=L[i-1]?['#e-'+L[i-1].id,L[i-1].name]:'';next=L[i+1]?['#e-'+L[i+1].id,L[i+1].name]:'';ctxBody=()=>side(d.type,d.id);ctxTitle='The Codex · '+META[d.type].label}
   else if(h.startsWith('c-')&&META[h.slice(2).toUpperCase()]){const t=h.slice(2).toUpperCase();lab=META[t].label+' · '+count(t)+' entries';ctxBody=()=>side(t,'');ctxTitle='The Codex'}
