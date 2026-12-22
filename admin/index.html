@@ -1049,9 +1049,9 @@ async function viewSection(slug) {
       <a class="btn" href="/#story-${esc(slug)}" target="_blank" rel="noopener">${ico('ext')}View live page</a></div>
     <div class="edgrid tail"><div>
       <details class="sec" open><summary><span class="n">01</span>Heading<span class="chev">${ico('chev')}</span></summary><div class="body">
-        <div class="fld"><label for="s_title">Full title</label><input id="s_title" type="text" value="${esc(x.title)}"><span class="help">The heading exactly as the manuscript reads. If it changes, review the short label too.</span></div>
+        <div class="fld"><label for="s_title">Full title</label><input id="s_title" type="text" value="${esc(x.title)}"><span class="help">The heading exactly as the manuscript reads. The number and name of a chapter in the site's menus come from here.</span></div>
         <div class="r3">
-          <div class="fld"><label for="s_label">Short label <span class="cnt" id="s_label_n"></span></label><input id="s_label" type="text" value="${esc(x.label || '')}"><span class="help">For the sidebar and the Appears in lists. 24 characters at most.</span></div>
+          <div class="fld"><label for="s_label">Short label <span class="cnt" id="s_label_n"></span></label><input id="s_label" type="text" value="${esc(x.label || '')}"><span class="help">For the site's menus and the Appears in lists. Interludes show the part after the dot; chapters use the full title instead. 24 characters at most.</span></div>
           <div class="fld"><label for="s_kind">Kind</label><select id="s_kind">${KINDS.map((k) => `<option${k === x.kind ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
           <div class="fld"><label for="s_group">Part</label><select id="s_group">${S.groups.map((g) => `<option value="${g.code}"${g.code === x.group_code ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
         </div></div></details>

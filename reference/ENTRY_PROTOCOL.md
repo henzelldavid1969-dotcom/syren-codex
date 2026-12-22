@@ -82,6 +82,14 @@ The Story view and every "Appears in" row use one list of sections. Each section
 
 Short label pattern: `Ch 9 · The Dendron`, `Int I · Wiktor Szeliga`, `Front · Foreword`. Protocol chapters carry the Protocol number in the label's tail: `Ch 3 · The Zone · P001`.
 
+The short label is stored data. What readers see in the navigation is built from it and the full title (`secLab` in `template.html`):
+
+- Chapters: number and title, read from the full title, as in `10 · The Listener`. No "Ch", and no Protocol number.
+- Interludes: the word in full and the name from the short label, with no number, in italics, as in `Interlude · The Voice`.
+- Everything else: the short label in the sidebar and the Appears in lists, the full title in the contents list and previous and next links.
+
+The Protocol number appears in the heading on the chapter's own page.
+
 ### Groups (the collapsible sidebar sections)
 
 The five Protocol chapters (3, 6, 9, 12, 15) each close a part of the book, so the story is grouped into five parts, each ending in its Protocol chapter, plus Before and After. Only the group holding the current page is open.
