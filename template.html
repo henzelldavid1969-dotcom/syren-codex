@@ -1501,7 +1501,8 @@ function mediaBlocks(d){
   h+=hd('Files',!fi.length,fi.length?fi.length+' file'+(fi.length>1?'s':''):'PDF');
   h+=fi.length?`<div class="files">${fi.map(x=>{const ext=(x.src.split('?')[0].match(/\.([a-z0-9]+)$/i)||[,'file'])[1].toUpperCase();return `<a class="fl" href="${esc(x.src)}" target="_blank" rel="noopener">${ico('file')}<div><b>${esc(x.label)}</b><small>${[ext,x.pages?x.pages+' page'+(x.pages>1?'s':''):'',x.size?kb(x.size):''].filter(Boolean).join(' · ')}</small></div><span class="go">Open</span></a>`}).join('')}</div>`:`<div class="fl dash">${ico('file')}<div><b>Document name.pdf</b><small>PDF · 0 pages · 0 MB</small></div></div>`;
   return h}
-const panel=(title,n,body,open)=>`<details class="box"${open?' open':''}><summary><h6>${title}</h6><span class="n">${n}</span></summary><div class="bd">${body}</div></details>`;
+// The right column's panels all load closed.
+const panel=(title,n,body)=>`<details class="box"><summary><h6>${title}</h6><span class="n">${n}</span></summary><div class="bd">${body}</div></details>`;
 const longDate=s=>{if(!s)return '';const [y,m,dd]=s.split('-');return `${+dd} ${['January','February','March','April','May','June','July','August','September','October','November','December'][m-1]} ${y}`};
 function entry(id){
   const d=BYID[id];if(!d){home();return}const t=d.type;const rel=d.rel.filter(r=>BYID[r.id]);
@@ -1521,11 +1522,11 @@ function entry(id){
     ${mediaBlocks(d)}
     <nav class="pager">${pv?`<a href="#e-${pv.id}"><small>Previous</small>${esc(short(pv.name))}</a>`:`<a href="#c-${t.toLowerCase()}"><small>Back to</small>${META[t].label}</a>`}${nx?`<a class="nx" href="#e-${nx.id}"><small>Next</small>${esc(short(nx.name))}</a>`:`<a class="nx" href="#home"><small>Back to</small>Codex</a>`}</nav></article>
     <aside class="rail">
-      ${mapBox?panel('Map',mapN,mapBox,false):''}
-      ${panel('Evidence',d.sources!=null?d.sources:'–',`<p>${d.grade?`<span class="gl"><span class="g ${d.grade}">${d.grade}</span> ${GRADE[d.grade]}${d.sources!=null?` · ${d.sources} source${d.sources===1?'':'s'}`:''}</span>`:'Not yet graded.'}</p>${d.reliability?`<p style="margin-top:8px">${esc(d.reliability)}</p>`:''}`,true)}
-      ${panel('Appears in',d.apps.length,(d.apps.length?d.apps.map(a=>`<a class="rl" href="#story-${a.s}" title="${esc(a.t)}"><span class="tt">${secHtml(a)}</span></a>`).join(''):'')+(d.appears?`<details class="note"><summary>Note</summary><p>${esc(d.appears)}</p></details>`:'')+(!d.apps.length&&!d.appears?'<p>Not recorded</p>':''),true)}
-      ${panel('Connected entries',rel.length,rel.length?groups.map(g=>`${groups.length>1||g!=='Connected'?`<div class="grp">${esc(g)}</div>`:''}${rel.filter(r=>r.label===g).map(r=>`<a class="rl" href="#e-${r.id}" title="${esc(BYID[r.id].name)}"><span class="rp">${BYID[r.id].ref.replace('SYNPTCL/','')}</span><span class="tt">${esc(BYID[r.id].name)}</span></a>`).join('')}`).join(''):`<p>${esc(d.xnote||'None recorded.')}</p>`,false)}
-      ${panel('Record',2+(d.aliases?1:0)+(d.note?1:0),`<dl><dt>Status</dt><dd>${esc(d.status)}</dd><dt>Updated</dt><dd>${longDate(d.updated)||'Not recorded'}</dd>${d.aliases?`<dt>Also</dt><dd>${esc(d.aliases)}</dd>`:''}</dl>${d.note?`<p style="margin-top:10px">${esc(d.note)}</p>`:''}`,false)}
+      ${mapBox?panel('Map',mapN,mapBox):''}
+      ${panel('Evidence',d.sources!=null?d.sources:'–',`<p>${d.grade?`<span class="gl"><span class="g ${d.grade}">${d.grade}</span> ${GRADE[d.grade]}${d.sources!=null?` · ${d.sources} source${d.sources===1?'':'s'}`:''}</span>`:'Not yet graded.'}</p>${d.reliability?`<p style="margin-top:8px">${esc(d.reliability)}</p>`:''}`)}
+      ${panel('Appears in',d.apps.length,(d.apps.length?d.apps.map(a=>`<a class="rl" href="#story-${a.s}" title="${esc(a.t)}"><span class="tt">${secHtml(a)}</span></a>`).join(''):'')+(d.appears?`<details class="note"><summary>Note</summary><p>${esc(d.appears)}</p></details>`:'')+(!d.apps.length&&!d.appears?'<p>Not recorded</p>':''))}
+      ${panel('Connected entries',rel.length,rel.length?groups.map(g=>`${groups.length>1||g!=='Connected'?`<div class="grp">${esc(g)}</div>`:''}${rel.filter(r=>r.label===g).map(r=>`<a class="rl" href="#e-${r.id}" title="${esc(BYID[r.id].name)}"><span class="rp">${BYID[r.id].ref.replace('SYNPTCL/','')}</span><span class="tt">${esc(BYID[r.id].name)}</span></a>`).join('')}`).join(''):`<p>${esc(d.xnote||'None recorded.')}</p>`)}
+      ${panel('Record',2+(d.aliases?1:0)+(d.note?1:0),`<dl><dt>Status</dt><dd>${esc(d.status)}</dd><dt>Updated</dt><dd>${longDate(d.updated)||'Not recorded'}</dd>${d.aliases?`<dt>Also</dt><dd>${esc(d.aliases)}</dd>`:''}</dl>${d.note?`<p style="margin-top:10px">${esc(d.note)}</p>`:''}`)}
     </aside></div></div>`;
   $('#app').querySelectorAll('[data-lb]').forEach(a=>a.onclick=e=>{e.preventDefault();lbOpen(shown(d),+a.dataset.lb)})}
 /* story */
