@@ -122,6 +122,9 @@ a.card:hover{border-color:var(--c,var(--accent));transform:translateY(-2px)}
 .mcard p{margin:0 0 10px;color:var(--muted);font-size:13.5px}
 .mcard .x{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--muted);font-size:18px}
 .mnote{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--muted);max-width:50%;text-align:right;pointer-events:none}
+/* With a popup open, the note sits inside it as a last line, level with its text. */
+@media(min-width:761px){.mcard.on{padding-bottom:42px}
+.mapwrap .mcard.on+.mnote{left:27px;right:auto;bottom:23px;max-width:none;text-align:left;line-height:18px}}
 @media(max-width:760px){.mapwrap{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto}.mapwrap .mcanvas{height:62vh;order:-1}.mpanel{border-right:0;border-top:1px solid var(--line);max-height:300px}.mnote{display:none}}
 .docs{display:grid;grid-template-columns:260px minmax(0,1fr) 250px;gap:36px;padding:28px 0 70px}
 .docs.two{grid-template-columns:260px minmax(0,1fr)}
