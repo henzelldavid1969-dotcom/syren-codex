@@ -731,14 +731,21 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 @media(max-width:1080px){.nav .wrap{position:relative}.brand{margin-right:auto}.mbtn{display:grid}
  .links{position:absolute;top:56px;left:0;right:0;display:none;flex-direction:column;gap:2px;padding:8px max(16px,env(safe-area-inset-left)) 14px;background:var(--bg);border-bottom:1px solid var(--line);overflow:visible}
  .nav.open .links{display:flex}.links a{padding:10px 10px;font-size:15px}}
-@media(max-width:560px){.nav .btn.p{display:none}.links a.only-m{display:block}}
+/* Listen | Read, joined. On phones both are in the menu instead. */
+.lr{display:flex;flex:none}
+.lr .btn{padding:6px 14px;font-size:13px}
+.lr .btn:first-child{border-radius:8px 0 0 8px;border-right:0}
+.lr .btn:last-child{border-radius:0 8px 8px 0}
+.lr .btn[aria-current]{font-weight:500}
+@media(max-width:560px){.lr{display:none}.links a.only-m{display:block}}
 .hero .lede.lt{margin-top:12px;opacity:.72}
 /* menu: on wide screens a plain row (extras hidden); in the phone and tablet
    menu, icons, a Codex heading with counts, search, and an acid bar for the
    current section */
 .links .nic,.links .nh,.links .nc,.links .nsr{display:none}
 /* Codex drop-down (wide screens) */
-@media(min-width:1081px){.links{overflow:visible;justify-content:center}
+@media(min-width:1081px){.links a[href="#listen"]{display:none}
+ .links{overflow:visible;justify-content:center}
  .ncx{position:relative}
  .ncx-b{display:inline-flex;align-items:center;gap:4px;padding:6px 8px 6px 10px;border:0;border-radius:6px;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
  .ncx-b:hover,.ncx-b.on,.ncx.open .ncx-b{color:var(--fg);background:var(--raise)}
@@ -1033,7 +1040,7 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
   <a class="brand" href="#home"><img class="bi" src="/brand/syren-icon-dark.svg" alt="" width="28" height="28"><span class="bt">The Syren Protocols</span></a>
   <nav class="links" id="links"></nav>
   <button class="sbtn" id="sopen" aria-label="Search the archive"><span id="sico"></span><span class="t">Search the archive</span><kbd>/</kbd></button>
-  <a class="btn p" style="padding:6px 12px;font-size:13px" href="#story">Read the story</a>
+  <div class="lr"><a class="btn" href="#listen" aria-label="Listen to the story">Listen</a><a class="btn p" href="#story" aria-label="Read the story">Read</a></div>
   <button class="tog" id="theme" aria-label="Toggle theme">◐</button>
   <button class="mbtn" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>
@@ -1156,6 +1163,7 @@ function navPaint(h){const link=([k,l,ic])=>{const on=h===k||h.startsWith(k+'-')
   $('#links').innerHTML=main.map(link).join('')
   +`<span class="nh">The Codex</span><div class="ncx"><button class="ncx-b${inCx?' on':''}" type="button" aria-expanded="false" aria-controls="ncxm">Codex<svg class="ncx-c" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button><div class="ncx-m" id="ncxm">${cx.map(link).join('')}</div></div>`
   +`<button class="nsr" type="button"><svg class="nic" viewBox="0 0 24 24" aria-hidden="true">${IC.search||''}</svg><span>Search the archive</span></button>`;
+  document.querySelectorAll('.lr a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('.nsr',$('#links')).onclick=()=>{menuSet(false);pOpen()};
   $('.ncx-b',$('#links')).onclick=e=>{e.stopPropagation();cxSet(!$('.ncx').classList.contains('open'))}}
 const cxSet=o=>{const c=$('.ncx');if(!c)return;c.classList.toggle('open',o);$('.ncx-b',c).setAttribute('aria-expanded',o?'true':'false');if(o){const a=$('.ncx-m a.on',c)||$('.ncx-m a',c);a&&a.focus()}};
