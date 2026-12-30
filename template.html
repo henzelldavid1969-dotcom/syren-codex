@@ -731,11 +731,9 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 @media(max-width:1080px){.nav .wrap{position:relative}.brand{margin-right:auto}.mbtn{display:grid}
  .links{position:absolute;top:56px;left:0;right:0;display:none;flex-direction:column;gap:2px;padding:8px max(16px,env(safe-area-inset-left)) 14px;background:var(--bg);border-bottom:1px solid var(--line);overflow:visible}
  .nav.open .links{display:flex}.links a{padding:10px 10px;font-size:15px}}
-/* Listen | Read, joined. On phones both are in the menu instead. */
-.lr{display:flex;flex:none}
+/* Listen and Read, side by side. On phones both are in the menu instead. */
+.lr{display:flex;flex:none;gap:6px}
 .lr .btn{padding:6px 14px;font-size:13px}
-.lr .btn:first-child{border-radius:8px 0 0 8px;border-right:0}
-.lr .btn:last-child{border-radius:0 8px 8px 0}
 .lr .btn[aria-current]{font-weight:500}
 @media(max-width:560px){.lr{display:none}.links a.only-m{display:block}}
 .hero .lede.lt{margin-top:12px;opacity:.72}
