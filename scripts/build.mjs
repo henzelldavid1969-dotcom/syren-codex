@@ -53,7 +53,7 @@ for (const c of HOME.portal.cards) if (c.key === 'podcast' && !c.href) Object.as
 const attr = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 // The live address, for share images (they need a full address).
-const SITE = 'https://syren-codex.vercel.app';
+const SITE = 'https://www.thesyrenprotocols.com';
 
 // A standard page shell, with the site name in the title and sharing tags.
 const head =
