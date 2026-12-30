@@ -1,0 +1,15 @@
+{
+  "_read_me": "The Listen section on the Story page. links: the first is the main button, the rest are secondary. audiobook.url is the public address of the M4B, which is kept in Vercel Blob and never in this repository. While url is empty the download button and its note are not shown.",
+  "heading": "Listen",
+  "links": [
+    { "label": "Start with Part 1", "url": "https://www.reticulate.blog/p/part-1-of-4-the-postcard" },
+    { "label": "All four parts", "url": "https://www.reticulate.blog/s/the-syren-protocols" },
+    { "label": "Spotify", "url": "https://open.spotify.com/show/1cgaYSWr5umuk9N4m2VjUB" },
+    { "label": "Apple Podcasts", "url": "https://podcasts.apple.com/us/podcast/the-syren-protocols/id6854148685" }
+  ],
+  "audiobook": {
+    "url": "",
+    "label": "Download the complete audiobook (M4B · 362 MB)",
+    "note": "The complete novel in one file, with four chapter markers. Running time 7 hours and 59 seconds. Digitally narrated by Tony via ElevenLabs."
+  }
+}

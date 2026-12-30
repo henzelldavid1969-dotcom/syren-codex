@@ -45,6 +45,8 @@ const js = (v) => JSON.stringify(v).replace(/</g, '\\u003c').split(LS).join('\\u
 // From the release when it carries it (the admin's Home page editor), else
 // from content/home.json.
 const HOME = codex.HOME || JSON.parse(await readFile(new URL('../content/home.json', import.meta.url), 'utf8'));
+// The Listen section on the Story page: links and the audiobook download.
+const LISTEN = JSON.parse(await readFile(new URL('../content/listen.json', import.meta.url), 'utf8'));
 const attr = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 // The live address, for share images (they need a full address).
@@ -93,6 +95,7 @@ const html =
     .replace('/*FACTIONS*/', () => js(FACTIONS))
     .replace('/*TILES*/', () => js(TILES))
     .replace('/*HOME*/', () => js(HOME))
+    .replace('/*LISTEN*/', () => js(LISTEN))
     .replace(/<title>[^<]*<\/title>/, () => `<title>${attr(HOME.site.title)}</title>`);
 
 await mkdir(new URL('../dist/', import.meta.url), { recursive: true });

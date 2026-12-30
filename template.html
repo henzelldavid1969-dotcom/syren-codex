@@ -362,6 +362,13 @@ a.card:hover{border-color:var(--c,var(--accent));transform:translateY(-2px)}
 .lsw a:hover{color:var(--fg)}
 .lsw a[aria-current]{background:var(--raise);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
 .lnote{font:11px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 0}
+/* Story page: Listen, under the reading buttons */
+.lsn{margin-top:28px;max-width:40em;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.lsn h2{margin:0;font-size:20px;font-weight:400;letter-spacing:-.02em}
+.lsn .cta{justify-content:flex-start;margin-top:14px}
+.lsn .dl{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.lsn .dl .btn{max-width:100%;white-space:normal;text-align:left}
+.lsn .dl p{margin:10px 0 0;color:var(--muted);font-size:14px}
 /* Story page: the book cover beside the title and back cover copy */
 .bkh.hasc{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,40%,360px);gap:36px;align-items:start}
 .bkc{display:block;position:sticky;top:84px;border-radius:6px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 50px -28px rgba(0,0,0,.55);margin-top:6px;transition:transform .3s,box-shadow .3s}
@@ -1064,6 +1071,7 @@ const MAP=/*MAP*/;
 const HOME=/*HOME*/;
 const FACTIONS=/*FACTIONS*/;
 const TILES=/*TILES*/;
+const LISTEN=/*LISTEN*/;
 const CHAPTERS=/*STORY*/;
 // Navigation labels for Story sections: "10 · The Listener" for a chapter,
 // "Interlude · The Voice" for an interlude, else the short label as entered.
@@ -1540,10 +1548,14 @@ function storyOrder(){const have=new Set(STORY.pages.map(p=>p.slug));const byS=O
   const extra=STORY.pages.filter(p=>!CHAPTERS.sections.some(c=>c.s===p.slug)).map(p=>({s:p.slug,t:p.title,l:p.title,g:'after',html:p.html}));
   return known.concat(extra)}
 function storySide(cur){const O=storyOrder(),c=O.find(x=>x.s===cur);return `<aside class="side">${CHAPTERS.groups.map(g=>{const items=O.filter(x=>x.g===g.c);return items.length?`<details data-acc="story" name="story"${c&&c.g===g.c?' open':''}><summary>${esc(g.n)}<span class="n">${items.length}</span></summary>${items.map(x=>`<a href="#story-${x.s}" class="${x.s===cur?'on':''}" title="${esc(x.t)}"><span>${secHtml(x)}</span></a>`).join('')}</details>`:''}).join('')}</aside>`}
+// Listen: links out to the audio, then the audiobook file once it has an address
+// (content/listen.json). ?download=1 makes Vercel Blob send it as a download.
+function listenBox(){const L=LISTEN,a=L.audiobook||{};
+  return `<section class="lsn" aria-labelledby="lsn-h"><h2 id="lsn-h">${esc(L.heading)}</h2><div class="cta">${L.links.map((x,i)=>`<a class="btn${i?'':' p'}" href="${esc(x.url)}" target="_blank" rel="noopener">${i?'':ico('play')+' '}${esc(x.label)}</a>`).join('')}</div>${a.url?`<div class="dl"><a class="btn" href="${esc(a.url)}?download=1">${esc(a.label)}</a><p>${esc(a.note)}</p></div>`:''}</section>`}
 function storyHome(){const S=STORY,O=storyOrder();const start=O.find(x=>x.s==='foreword')||O[0];
   $('#app').innerHTML=`<div class="wrap"><div class="docs two">${storySide('')}<div class="main"><div class="crumb"><a href="#home">Codex</a> / Story</div><div class="bkh${S.cover?' hasc':''}"><div class="bkt"><div class="ph"><span class="tag" style="--c:var(--accent-ink)">MANUSCRIPT</span><span class="mono" style="font-size:12px;color:var(--muted)">First draft</span></div><h1 class="t">${esc(S.name)}</h1><p class="sum">${esc(S.subtitle)}</p>
     <div class="prose"><div class="tagline">${S.tagline}</div>${S.blurb}</div>
-    <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#story-${start.s}">${ico('book')} Start reading</a><a class="btn" href="#map">${ico('map')} Open the map</a></div></div>
+    <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#story-${start.s}">${ico('book')} Start reading</a><a class="btn" href="#map">${ico('map')} Open the map</a></div>${listenBox()}</div>
     ${S.cover?`<a class="bkc" href="${esc(S.cover)}" aria-label="Open the book cover"><img src="${esc(S.cover)}" alt="${esc(S.cover_alt||'The cover of '+S.name)}" width="1200" height="1600" fetchpriority="high"></a>`:''}</div>
     <div class="toc">${CHAPTERS.groups.map(g=>{const items=O.filter(x=>x.g===g.c);return items.length?`<h5>${esc(g.n)}</h5>`+items.map(x=>`<a class="row" href="#story-${x.s}"><b>${longHtml(x)}</b></a>`).join(''):''}).join('')}</div></div></div></div>`;
   const c=$('.bkc');if(c)c.onclick=e=>{e.preventDefault();lbOpen([{src:S.cover,alt:S.cover_alt||'The cover of '+S.name}],0)}}
