@@ -47,6 +47,9 @@ const js = (v) => JSON.stringify(v).replace(/</g, '\\u003c').split(LS).join('\\u
 const HOME = codex.HOME || JSON.parse(await readFile(new URL('../content/home.json', import.meta.url), 'utf8'));
 // The Listen section on the Story page: links and the audiobook download.
 const LISTEN = JSON.parse(await readFile(new URL('../content/listen.json', import.meta.url), 'utf8'));
+// The home page's Podcast card opens Listen. A link set on the card in the
+// admin takes over from this.
+for (const c of HOME.portal.cards) if (c.key === 'podcast' && !c.href) Object.assign(c, { href: '#listen', status: '' });
 const attr = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 // The live address, for share images (they need a full address).
