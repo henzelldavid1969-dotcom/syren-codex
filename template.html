@@ -1661,8 +1661,12 @@ const FIG={
  // Routes by the direction and distance their rows give, from a common centre.
  routes:{t:'Routes by direction and distance',draw(T){const kc=tcol(T,/distance|km/i);if(kc<0)return null;const dc=tcol(T,/direction/i),uc=tcol(T,/duration|time/i);
   const ANG={north:-90,northeast:-45,east:0,southeast:45,south:90,southwest:135,west:180,northwest:-135};
+  // The table's own words come first: a direction in the route's name, as in
+  // PÓŁ (north), then the first one in the Direction column. The code alone
+  // is the last resort, as the same code can stand for different routes.
   const PL={'PÓŁ':'north','POŁ':'south','WSC':'east','ZAC':'west','PWS':'northeast'},code=r=>PL[String(r[0]).trim().split(/[\s(]/)[0].toUpperCase()];
-  const R=T.rows.map(r=>{const pl=code(r),w=pl?[pl,pl]:(r[0]+' '+(dc>=0?r[dc]:'')).toLowerCase().replace(/north-east/g,'northeast').replace(/north-west/g,'northwest').replace(/south-east/g,'southeast').replace(/south-west/g,'southwest').match(/\b(northeast|northwest|southeast|southwest|north|south|east|west)\b/);
+  const word=t=>(String(t||'').toLowerCase().replace(/\b(north|south)-(east|west)\b/g,'$1$2').match(/\b(northeast|northwest|southeast|southwest|north|south|east|west)\b/)||[])[1];
+  const R=T.rows.map(r=>{const d=word(r[0])||(dc>=0&&word(r[dc]))||code(r),w=d?[d,d]:null;
    return{name:r[0],km:parseFloat(r[kc]),a:w?ANG[w[1]]:null,dir:w?w[1]:'',dur:uc>=0?r[uc]:''}}).filter(x=>!isNaN(x.km));
   if(!R.length)return null;const max=Math.max(...R.map(x=>x.km)),cx=180,cy=154,rad=km=>30+km/max*98;
   let s=`<svg class="fsvg" viewBox="0 0 360 300" role="img" aria-label="${esc(R.map(x=>`${x.name}: ${x.dir||'direction not given'}, ${x.km} km`).join('; '))}"><circle class="cmp" cx="${cx}" cy="${cy}" r="128"/><circle class="cmp" cx="${cx}" cy="${cy}" r="64"/><path class="cmp" d="M${cx} ${cy-134}v-8"/><text class="n" x="${cx+6}" y="${cy-134}">N</text>`;
