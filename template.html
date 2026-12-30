@@ -738,7 +738,6 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 .lr .btn{padding:6px 14px;font-size:13px}
 .lr .btn[aria-current]{font-weight:500}
 @media(max-width:560px){.lr{display:none}.links a.only-m{display:block}}
-.hero .lede.lt{margin-top:12px;opacity:.72}
 /* menu: on wide screens a plain row (extras hidden); in the phone and tablet
    menu, icons, a Codex heading with counts, search, and an acid bar for the
    current section */
@@ -1437,7 +1436,7 @@ function home(){
   const KC=H.key_characters||{},kcPh=KC.portrait_placeholder||HOME.site.placeholder_image||'';
   const F=DATA.filter(d=>d.type==='CHR'&&d.mark==='CHROMA_VAL').map(d=>{const own=(d.images||[])[0],src=own?own.src:kcPh;
     return `<a class="fc kc" href="#e-${d.id}"><figure class="fimg${own?'':' phimg'}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:''}</figure><span class="fn">${esc(d.name.replace(/ \(.*$/,'').replace(/"[^"]*" /,''))}</span></a>`}).join('');
-  $('#app').innerHTML=`<section class="hero"><div class="wrap"><div class="h2col"><h1><span class="l1">${esc(H.hero.headline)}</span><em>${esc(H.hero.headline_accent)}</em></h1><div><p class="lede">${nw(H.hero.intro)}</p><p class="lede lt">${nw(H.hero.intro_secondary)}</p><div class="cta"><a class="btn p" href="#map">${esc(H.hero.button_map)}</a><button class="btn hs">${ico('search')} ${esc(H.hero.button_search)}</button></div></div></div></div></section>
+  $('#app').innerHTML=`<section class="hero"><div class="wrap"><div class="h2col"><h1><span class="l1">${esc(H.hero.headline)}</span><em>${esc(H.hero.headline_accent)}</em></h1><div><p class="lede">${nw([H.hero.intro,H.hero.intro_secondary].map(x=>(x||'').trim()).filter(Boolean).join(' '))}</p><div class="cta"><a class="btn p" href="#map">${esc(H.hero.button_map)}</a><button class="btn hs">${ico('search')} ${esc(H.hero.button_search)}</button></div></div></div></div></section>
   <section style="padding:8px 0 18px"><div class="wrap">${tilesHTML}<p class="tline">${esc(H.grid.footnote)}</p></div></section>
   <section class="sec"><div class="wrap"><div class="sechead"><h2>${esc(H.map.heading)}</h2><a class="btn" href="#map">${ico('compass')} ${esc(H.map.button)}</a></div><p class="sub">${esc(H.map.text)}</p><div id="mm"></div></div></section>
   <section class="sec"><div class="wrap"><div class="sechead"><h2>${esc(TL.heading||'')}</h2><div class="tlnav"><button class="btn tlb" data-d="-1" aria-label="Earlier moments"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5 8.5 12l6.5 6.5"/></svg></button><button class="btn tlb" data-d="1" aria-label="Later moments"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button></div></div><p class="sub">${esc(TL.text||'')}</p><div class="tl" id="tl"><div class="tlx" tabindex="0" aria-label="Timeline"><ol class="tlt"><li class="tlp" aria-hidden="true"></li><li class="tlh" aria-hidden="true"></li>${tlItems}</ol></div></div></div></section>
