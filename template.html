@@ -362,6 +362,15 @@ a.card:hover{border-color:var(--c,var(--accent));transform:translateY(-2px)}
 .lsw a:hover{color:var(--fg)}
 .lsw a[aria-current]{background:var(--raise);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
 .lnote{font:11px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 0}
+/* Story page: Listen, under the reading buttons */
+.lsn{margin-top:28px;max-width:40em;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.lsn{scroll-margin-top:84px}
+@media(max-width:1020px){.lsn{scroll-margin-top:124px}}
+.lsn h2{outline:none;margin:0;font-size:20px;font-weight:400;letter-spacing:-.02em}
+.lsn .cta{justify-content:flex-start;margin-top:14px}
+.lsn .dl{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.lsn .dl .btn{max-width:100%;white-space:normal;text-align:left}
+.lsn .dl p{margin:10px 0 0;color:var(--muted);font-size:14px}
 /* Story page: the book cover beside the title and back cover copy */
 .bkh.hasc{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,40%,360px);gap:36px;align-items:start}
 .bkc{display:block;position:sticky;top:84px;border-radius:6px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 50px -28px rgba(0,0,0,.55);margin-top:6px;transition:transform .3s,box-shadow .3s}
@@ -722,14 +731,19 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 @media(max-width:1080px){.nav .wrap{position:relative}.brand{margin-right:auto}.mbtn{display:grid}
  .links{position:absolute;top:56px;left:0;right:0;display:none;flex-direction:column;gap:2px;padding:8px max(16px,env(safe-area-inset-left)) 14px;background:var(--bg);border-bottom:1px solid var(--line);overflow:visible}
  .nav.open .links{display:flex}.links a{padding:10px 10px;font-size:15px}}
-@media(max-width:560px){.nav .btn.p{display:none}.links a.only-m{display:block}}
+/* Listen and Read, side by side. On phones both are in the menu instead. */
+.lr{display:flex;flex:none;gap:6px}
+.lr .btn{padding:6px 14px;font-size:13px}
+.lr .btn[aria-current]{font-weight:500}
+@media(max-width:560px){.lr{display:none}.links a.only-m{display:block}}
 .hero .lede.lt{margin-top:12px;opacity:.72}
 /* menu: on wide screens a plain row (extras hidden); in the phone and tablet
    menu, icons, a Codex heading with counts, search, and an acid bar for the
    current section */
 .links .nic,.links .nh,.links .nc,.links .nsr{display:none}
 /* Codex drop-down (wide screens) */
-@media(min-width:1081px){.links{overflow:visible;justify-content:center}
+@media(min-width:1081px){.links a[href="#listen"]{display:none}
+ .links{overflow:visible;justify-content:center}
  .ncx{position:relative}
  .ncx-b{display:inline-flex;align-items:center;gap:4px;padding:6px 8px 6px 10px;border:0;border-radius:6px;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
  .ncx-b:hover,.ncx-b.on,.ncx.open .ncx-b{color:var(--fg);background:var(--raise)}
@@ -1024,7 +1038,7 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
   <a class="brand" href="#home"><img class="bi" src="/brand/syren-icon-dark.svg" alt="" width="28" height="28"><span class="bt">The Syren Protocols</span></a>
   <nav class="links" id="links"></nav>
   <button class="sbtn" id="sopen" aria-label="Search the archive"><span id="sico"></span><span class="t">Search the archive</span><kbd>/</kbd></button>
-  <a class="btn p" style="padding:6px 12px;font-size:13px" href="#story">Read the story</a>
+  <div class="lr"><a class="btn" href="#listen" aria-label="Listen to the story">Listen</a><a class="btn p" href="#story" aria-label="Read the story">Read</a></div>
   <button class="tog" id="theme" aria-label="Toggle theme">◐</button>
   <button class="mbtn" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>
@@ -1064,6 +1078,7 @@ const MAP=/*MAP*/;
 const HOME=/*HOME*/;
 const FACTIONS=/*FACTIONS*/;
 const TILES=/*TILES*/;
+const LISTEN=/*LISTEN*/;
 const CHAPTERS=/*STORY*/;
 // Navigation labels for Story sections: "10 · The Listener" for a chapter,
 // "Interlude · The Voice" for an interlude, else the short label as entered.
@@ -1134,7 +1149,7 @@ function snip(d,q){const toks=norm(q).split(/\s+/).filter(Boolean);if(!toks.leng
 const refno=d=>`<span class="rno">${esc(d.ref.split('/').pop())}</span>`;
 const grade=g=>g?`<span class="g ${g}" title="${GRADE[g]}">${g}</span>`:'';
 const count=t=>DATA.filter(d=>d.type===t).length;
-const NAV=[['story','Story','i-book'],['map','Map','i-map'],['constellation','Constellation','i-cst'],['c-loc','Locations','i-loc'],['c-chr','Characters','i-chr'],['c-obj','Objects','i-obj'],['c-lor','Lore','i-lor']];
+const NAV=[['story','Story','i-book'],['listen','Listen','i-pod'],['map','Map','i-map'],['constellation','Constellation','i-cst'],['c-loc','Locations','i-loc'],['c-chr','Characters','i-chr'],['c-obj','Objects','i-obj'],['c-lor','Lore','i-lor']];
 // The header links. On wide screens a plain row; in the phone and tablet menu
 // the same links gain icons, a Codex heading with live counts, and search.
 // On wide screens the four Codex categories sit in a Codex drop-down; in the
@@ -1146,6 +1161,7 @@ function navPaint(h){const link=([k,l,ic])=>{const on=h===k||h.startsWith(k+'-')
   $('#links').innerHTML=main.map(link).join('')
   +`<span class="nh">The Codex</span><div class="ncx"><button class="ncx-b${inCx?' on':''}" type="button" aria-expanded="false" aria-controls="ncxm">Codex<svg class="ncx-c" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button><div class="ncx-m" id="ncxm">${cx.map(link).join('')}</div></div>`
   +`<button class="nsr" type="button"><svg class="nic" viewBox="0 0 24 24" aria-hidden="true">${IC.search||''}</svg><span>Search the archive</span></button>`;
+  document.querySelectorAll('.lr a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('.nsr',$('#links')).onclick=()=>{menuSet(false);pOpen()};
   $('.ncx-b',$('#links')).onclick=e=>{e.stopPropagation();cxSet(!$('.ncx').classList.contains('open'))}}
 const cxSet=o=>{const c=$('.ncx');if(!c)return;c.classList.toggle('open',o);$('.ncx-b',c).setAttribute('aria-expanded',o?'true':'false');if(o){const a=$('.ncx-m a.on',c)||$('.ncx-m a',c);a&&a.focus()}};
@@ -1540,10 +1556,14 @@ function storyOrder(){const have=new Set(STORY.pages.map(p=>p.slug));const byS=O
   const extra=STORY.pages.filter(p=>!CHAPTERS.sections.some(c=>c.s===p.slug)).map(p=>({s:p.slug,t:p.title,l:p.title,g:'after',html:p.html}));
   return known.concat(extra)}
 function storySide(cur){const O=storyOrder(),c=O.find(x=>x.s===cur);return `<aside class="side">${CHAPTERS.groups.map(g=>{const items=O.filter(x=>x.g===g.c);return items.length?`<details data-acc="story" name="story"${c&&c.g===g.c?' open':''}><summary>${esc(g.n)}<span class="n">${items.length}</span></summary>${items.map(x=>`<a href="#story-${x.s}" class="${x.s===cur?'on':''}" title="${esc(x.t)}"><span>${secHtml(x)}</span></a>`).join('')}</details>`:''}).join('')}</aside>`}
+// Listen: links out to the audio, then the audiobook file once it has an address
+// (content/listen.json). ?download=1 makes Vercel Blob send it as a download.
+function listenBox(){const L=LISTEN,a=L.audiobook||{};
+  return `<section class="lsn" id="listen" aria-labelledby="lsn-h"><h2 id="lsn-h" tabindex="-1">${esc(L.heading)}</h2><div class="cta">${L.links.map((x,i)=>`<a class="btn${i?'':' p'}" href="${esc(x.url)}" target="_blank" rel="noopener">${i?'':ico('play')+' '}${esc(x.label)}</a>`).join('')}</div>${a.url?`<div class="dl"><a class="btn" href="${esc(a.url)}?download=1">${esc(a.label)}</a><p>${esc(a.note)}</p></div>`:''}</section>`}
 function storyHome(){const S=STORY,O=storyOrder();const start=O.find(x=>x.s==='foreword')||O[0];
   $('#app').innerHTML=`<div class="wrap"><div class="docs two">${storySide('')}<div class="main"><div class="crumb"><a href="#home">Codex</a> / Story</div><div class="bkh${S.cover?' hasc':''}"><div class="bkt"><div class="ph"><span class="tag" style="--c:var(--accent-ink)">MANUSCRIPT</span><span class="mono" style="font-size:12px;color:var(--muted)">First draft</span></div><h1 class="t">${esc(S.name)}</h1><p class="sum">${esc(S.subtitle)}</p>
     <div class="prose"><div class="tagline">${S.tagline}</div>${S.blurb}</div>
-    <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#story-${start.s}">${ico('book')} Start reading</a><a class="btn" href="#map">${ico('map')} Open the map</a></div></div>
+    <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#story-${start.s}">${ico('book')} Start reading</a><a class="btn" href="#map">${ico('map')} Open the map</a></div>${listenBox()}</div>
     ${S.cover?`<a class="bkc" href="${esc(S.cover)}" aria-label="Open the book cover"><img src="${esc(S.cover)}" alt="${esc(S.cover_alt||'The cover of '+S.name)}" width="1200" height="1600" fetchpriority="high"></a>`:''}</div>
     <div class="toc">${CHAPTERS.groups.map(g=>{const items=O.filter(x=>x.g===g.c);return items.length?`<h5>${esc(g.n)}</h5>`+items.map(x=>`<a class="row" href="#story-${x.s}"><b>${longHtml(x)}</b></a>`).join(''):''}).join('')}</div></div></div></div>`;
   const c=$('.bkc');if(c)c.onclick=e=>{e.preventDefault();lbOpen([{src:S.cover,alt:S.cover_alt||'The cover of '+S.name}],0)}}
@@ -1559,7 +1579,9 @@ function storyPage(slug,lang){const P=storyOrder(),i=P.findIndex(x=>x.s===slug);
     <div class="prose sprose">${pl?p.html_pl:p.html}</div>
     <nav class="pager">${pv?`<a href="#story-${pv.s}"><small>Previous</small>${longHtml(pv)}</a>`:'<a href="#story"><small>Back to</small>Contents</a>'}${nx?`<a class="nx" href="#story-${nx.s}"><small>Next</small>${longHtml(nx)}</a>`:'<a class="nx" href="#story"><small>Back to</small>Contents</a>'}</nav></article></div></div>`;figures($('.sprose'));
   document.querySelectorAll('.lsw a').forEach(a=>a.onclick=()=>langSet(a.dataset.lang))}
-function storyRoute(h){const draw=()=>{if(h==='story')storyHome();else{const[sl,lg]=h.slice(6).split('/');if(lg==='pl'||lg==='en')langSet(lg);storyPage(sl,lg)}ctxPaint(h);scrollTo(0,0)};
+function storyRoute(h){const draw=()=>{if(h==='story'||h==='listen')storyHome();else{const[sl,lg]=h.slice(6).split('/');if(lg==='pl'||lg==='en')langSet(lg);storyPage(sl,lg)}ctxPaint(h);scrollTo(0,0);
+    // #listen is the Story page, opened at its Listen section.
+    if(h==='listen')requestAnimationFrame(()=>{const e=$('#listen');if(e){e.scrollIntoView({behavior:'instant'});$('#lsn-h').focus({preventScroll:true})}})};
   if(STORY)return draw();
   $('#app').innerHTML='<div class="wrap"><div class="empty">Opening the manuscript…</div></div>';
   getStory().then(()=>{if((location.hash||'#home').slice(1)===h)draw()}).catch(()=>{$('#app').innerHTML='<div class="wrap"><div class="empty">The manuscript could not be loaded. Please reload the page.</div></div>'})}
@@ -1568,6 +1590,8 @@ document.querySelectorAll('.brand .bt').forEach(x=>x.textContent=HOME.site.title
 const navEl=$('.nav'),menuBtn=$('#menu');
 const menuSet=o=>{navEl.classList.toggle('open',o);menuBtn.setAttribute('aria-expanded',o?'true':'false')};
 menuBtn.onclick=()=>menuSet(!navEl.classList.contains('open'));
+// Close on any link, the current page's own included (its address does not change).
+$('#links').addEventListener('click',e=>{if(e.target.closest('a'))menuSet(false)});
 document.addEventListener('click',e=>{if(navEl.classList.contains('open')&&!e.target.closest('.nav'))menuSet(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menuSet(false)});
 /* figures. A marker line under a table in the Story text, <!-- figure: TYPE -->,
@@ -1915,7 +1939,7 @@ document.addEventListener('keydown',e=>{if(!lbEl.classList.contains('on'))return
 let lbX=null;$('img',lbEl).addEventListener('pointerdown',e=>{lbX=e.clientX});
 $('img',lbEl).addEventListener('pointerup',e=>{if(lbX!==null&&Math.abs(e.clientX-lbX)>50)lbGo(e.clientX<lbX?1:-1);lbX=null});
 function route(){const h=(location.hash||'#home').slice(1);if(!h.startsWith('constellation'))cstStop();navPaint(h);menuSet(false);lbClose();sheetClose(true);ctxPaint(h);
-  if(h==='story'||h.startsWith('story-'))storyRoute(h);
+  if(h==='story'||h==='listen'||h.startsWith('story-'))storyRoute(h);
   else if(h==='constellation'||h.startsWith('constellation-'))cstView(h.slice(14));
   else if(h==='map')mapView();else if(h.startsWith('map-'))mapView(h.slice(4));
   else if(h.startsWith('c-')&&META[h.slice(2).toUpperCase()])cat(h.slice(2));
@@ -1929,7 +1953,7 @@ function route(){const h=(location.hash||'#home').slice(1);if(!h.startsWith('con
 const ctxEl=$('#ctx'),shEl=$('#sheet');let ctxBody=null,ctxTitle='',shLast=null;
 const chevL='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5 8.5 12l6.5 6.5"/></svg>',chevR='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 15.5 12 9 18.5"/></svg>';
 function ctxPaint(h){let lab='',prev=null,next=null,prog=false;ctxBody=null;
-  if(h==='story'&&STORY){const P=storyOrder();lab='The Story · Contents';prev='';next=P[0]?['#story-'+P[0].s,secLong(P[0])]:'';ctxBody=()=>storySide('');ctxTitle='Contents'}
+  if((h==='story'||h==='listen')&&STORY){const P=storyOrder();lab='The Story · Contents';prev='';next=P[0]?['#story-'+P[0].s,secLong(P[0])]:'';ctxBody=()=>storySide('');ctxTitle='Contents'}
   else if(h.startsWith('story-')&&STORY){const P=storyOrder(),i=P.findIndex(x=>x.s===h.slice(6).split('/')[0]);if(i>-1){const p=P[i];lab=secLab(p);prev=P[i-1]?['#story-'+P[i-1].s,secLong(P[i-1])]:['#story','Contents'];next=P[i+1]?['#story-'+P[i+1].s,secLong(P[i+1])]:'';ctxBody=()=>storySide(p.s);ctxTitle='Contents';prog=true}}
   else if(h.startsWith('e-')&&BYID[h.slice(2)]){const d=BYID[h.slice(2)],L=markGroups(d.type).flatMap(g=>g.items),i=L.indexOf(d);lab=d.ref.replace('SYNPTCL/','')+' · '+d.name.replace(/ \(.*$/,'');
     prev=L[i-1]?['#e-'+L[i-1].id,L[i-1].name]:'';next=L[i+1]?['#e-'+L[i+1].id,L[i+1].name]:'';ctxBody=()=>side(d.type,d.id);ctxTitle='The Codex · '+META[d.type].label}
