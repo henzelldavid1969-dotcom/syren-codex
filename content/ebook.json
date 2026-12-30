@@ -1,0 +1,6 @@
+{
+  "_read_me": "The EPUB download on the Story page, beside the reading buttons. url is the public address of the file, which is kept in Vercel Blob and never in this repository. While url is empty nothing is shown.",
+  "url": "",
+  "label": "Download the ebook (EPUB)",
+  "note": "The complete novel for Apple Books, Kobo and other e-readers. For Kindle, use Amazon's Send to Kindle."
+}

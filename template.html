@@ -362,6 +362,8 @@ a.card:hover{border-color:var(--c,var(--accent));transform:translateY(-2px)}
 .lsw a:hover{color:var(--fg)}
 .lsw a[aria-current]{background:var(--raise);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
 .lnote{font:11px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 0}
+/* Story page: the note under the reading buttons and EPUB download */
+.ebn{margin:12px 0 0;max-width:40em;color:var(--muted);font-size:14px}
 /* Story page: Listen, under the reading buttons */
 .lsn{margin-top:28px;max-width:40em;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .lsn{scroll-margin-top:84px}
@@ -1080,6 +1082,7 @@ const HOME=/*HOME*/;
 const FACTIONS=/*FACTIONS*/;
 const TILES=/*TILES*/;
 const LISTEN=/*LISTEN*/;
+const EBOOK=/*EBOOK*/;
 const CHAPTERS=/*STORY*/;
 // Navigation labels for Story sections: "10 · The Listener" for a chapter,
 // "Interlude · The Voice" for an interlude, else the short label as entered.
@@ -1119,6 +1122,7 @@ audio:'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>',
 book:'<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3V4.5Z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
 compass:'<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
 route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>'};
+IC.down='<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>';
 const ico=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const ICON={LOC:tic('LOC'),CHR:tic('CHR'),OBJ:tic('OBJ'),LOR:tic('LOR')};
 const BLURB={LOC:'Outposts, Russian positions and escape routes. Each one sits on the map.',CHR:'The survivors, the Runners and the occupiers, with the passages that show them.',OBJ:'The Dendron, the Dust, the Protocols and the things people carried.',LOR:'The programme, the stages of compliance, the flood and the history behind them.'};
@@ -1564,7 +1568,7 @@ function listenBox(){const L=LISTEN,a=L.audiobook||{};
 function storyHome(){const S=STORY,O=storyOrder();const start=O.find(x=>x.s==='foreword')||O[0];
   $('#app').innerHTML=`<div class="wrap"><div class="docs two">${storySide('')}<div class="main"><div class="crumb"><a href="#home">Codex</a> / Story</div><div class="bkh${S.cover?' hasc':''}"><div class="bkt"><div class="ph"><span class="tag" style="--c:var(--accent-ink)">MANUSCRIPT</span><span class="mono" style="font-size:12px;color:var(--muted)">First draft</span></div><h1 class="t">${esc(S.name)}</h1><p class="sum">${esc(S.subtitle)}</p>
     <div class="prose"><div class="tagline">${S.tagline}</div>${S.blurb}</div>
-    <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#story-${start.s}">${ico('book')} Start reading</a><a class="btn" href="#map">${ico('map')} Open the map</a></div>${listenBox()}</div>
+    <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#story-${start.s}">${ico('book')} Start reading</a><a class="btn" href="#map">${ico('map')} Open the map</a>${EBOOK.url?`<a class="btn" href="${esc(EBOOK.url)}?download=1">${ico('down')} ${esc(EBOOK.label)}</a>`:''}</div>${EBOOK.url?`<p class="ebn">${esc(EBOOK.note)}</p>`:''}${listenBox()}</div>
     ${S.cover?`<a class="bkc" href="${esc(S.cover)}" aria-label="Open the book cover"><img src="${esc(S.cover)}" alt="${esc(S.cover_alt||'The cover of '+S.name)}" width="1200" height="1600" fetchpriority="high"></a>`:''}</div>
     <div class="toc">${CHAPTERS.groups.map(g=>{const items=O.filter(x=>x.g===g.c);return items.length?`<h5>${esc(g.n)}</h5>`+items.map(x=>`<a class="row" href="#story-${x.s}"><b>${longHtml(x)}</b></a>`).join(''):''}).join('')}</div></div></div></div>`;
   const c=$('.bkc');if(c)c.onclick=e=>{e.preventDefault();lbOpen([{src:S.cover,alt:S.cover_alt||'The cover of '+S.name}],0)}}

@@ -47,6 +47,8 @@ const js = (v) => JSON.stringify(v).replace(/</g, '\\u003c').split(LS).join('\\u
 const HOME = codex.HOME || JSON.parse(await readFile(new URL('../content/home.json', import.meta.url), 'utf8'));
 // The Listen section on the Story page: links and the audiobook download.
 const LISTEN = JSON.parse(await readFile(new URL('../content/listen.json', import.meta.url), 'utf8'));
+// The EPUB download on the Story page.
+const EBOOK = JSON.parse(await readFile(new URL('../content/ebook.json', import.meta.url), 'utf8'));
 // The home page's Podcast card opens Listen. A link set on the card in the
 // admin takes over from this.
 for (const c of HOME.portal.cards) if (c.key === 'podcast' && !c.href) Object.assign(c, { href: '#listen', status: '' });
@@ -99,6 +101,7 @@ const html =
     .replace('/*TILES*/', () => js(TILES))
     .replace('/*HOME*/', () => js(HOME))
     .replace('/*LISTEN*/', () => js(LISTEN))
+    .replace('/*EBOOK*/', () => js(EBOOK))
     .replace(/<title>[^<]*<\/title>/, () => `<title>${attr(HOME.site.title)}</title>`);
 
 await mkdir(new URL('../dist/', import.meta.url), { recursive: true });
