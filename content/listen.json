@@ -8,7 +8,7 @@
     { "label": "Apple Podcasts", "url": "https://podcasts.apple.com/us/podcast/the-syren-protocols/id6854148685" }
   ],
   "audiobook": {
-    "url": "",
+    "url": "https://otu9cc8cazxxp8ly.public.blob.vercel-storage.com/The_Syren_Protocols.m4b",
     "label": "Download the complete audiobook (M4B · 362 MB)",
     "note": "The complete novel in one file, with four chapter markers. Running time 7 hours and 59 seconds. Digitally narrated by Tony via ElevenLabs."
   }
