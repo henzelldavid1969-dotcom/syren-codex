@@ -1187,7 +1187,7 @@ $('#q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){pSel=Math.min(pSe
   if(e.key==='Enter'&&pRes[pSel]){location.hash='e-'+pRes[pSel].d.id;pClose()}});
 document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA/.test(document.activeElement.tagName);
   if((e.key==='k'&&(e.metaKey||e.ctrlKey))||(e.key==='/'&&!typing)){e.preventDefault();pOpen()}if(e.key==='Escape')pClose()});
-$('#theme').onclick=()=>{const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');r.dataset.theme=cur==='dark'?'light':'dark'};
+$('#theme').onclick=()=>{const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');r.dataset.theme=cur==='dark'?'light':'dark';try{localStorage.setItem('syren-theme',r.dataset.theme)}catch(e){}};
 /* map */
 const LON0=20.89,LAT0=52.455,KX=Math.cos(52.23*Math.PI/180)*1000,KY=1000;
 const prj=(x,y)=>[(x-LON0)*KX,(LAT0-y)*KY];

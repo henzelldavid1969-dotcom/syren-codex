@@ -59,7 +59,10 @@ const SITE = 'https://www.thesyrenprotocols.com';
 
 // A standard page shell, with the site name in the title and sharing tags.
 const head =
-  '<!doctype html>\n<html lang="en-GB">\n<meta charset="utf-8">\n' +
+  // Dark by default. A reader who picks light with the header button keeps it
+  // (template.html saves the choice); set here, before anything is drawn.
+  '<!doctype html>\n<html lang="en-GB" data-theme="dark">\n<meta charset="utf-8">\n' +
+  '<script>try{if(localStorage.getItem("syren-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>\n' +
   '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
   `<meta name="description" content="${attr(HOME.site.description)}">\n` +
   `<meta name="application-name" content="${attr(HOME.site.title)}">\n` +
